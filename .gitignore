@@ -10,3 +10,7 @@ debug/
 .luarc.json
 build.local.sh
 /Rich-Death.zip
+releasePlugin
+tools/models/dist/
+
+tools

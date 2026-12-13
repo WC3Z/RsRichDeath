@@ -6,6 +6,7 @@ local test_files = {
     "tests/database/account_storage_test",
     "tests/tracker/death_cost_listener_test",
     "tests/interface/content_view_test",
+    "tests/world/triangle_order_test",
 }
 
 local passed, failed = 0, 0
