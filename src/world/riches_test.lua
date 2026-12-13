@@ -57,21 +57,23 @@ for index, model in ipairs(showcase_items) do
     add_showcase(model, 26 + (index - 1) * 0.5, 36)
 end
 
--- Varrock bank locs, about a tile each, a tile and a half apart in a row two
--- tiles further.
-local showcase_locs = { "bank_gold_bars", "bank_chest_open", "bank_chest" }
-for index, model in ipairs(showcase_locs) do
-    add_showcase(model, 26 + (index - 1) * 1.5, 34)
-end
+-- Varrock bank gold bars (a loc), two tiles further.
+add_showcase("bank_gold_bars", 26, 34)
 
 -- The converter's largest part, in triangles: the most one draw is given.
 local max_triangles_per_draw = 128
 
+-- Which way round the exported models wind the triangles facing the camera (see
+-- triangle_order.parts_far_to_near). Found in game: with 1 the models look
+-- solid, with -1 only their far sides are left.
+local front_facing = 1
+
 -- What's drawn, as groups of the model parts placed at the same point (a pile
 -- and its plinth, say): the parts are sorted far to near together, since the
 -- ShapeList keeps no depth between them either (see triangle_order). Each group
--- holds its translation, its model parts, the parts it's drawn as now (in that
--- order), and where the camera was when they were put in that order.
+-- holds its translation, its model parts and their pieces (found once, see
+-- triangle_order.find_pieces), the parts it's drawn as now (in that order), and
+-- where the camera was when they were put in that order.
 local placed = {}
 
 -- Every entry with its model's parts, loaded once at start; models that aren't
@@ -144,7 +146,7 @@ local function group_at(translation)
             return group
         end
     end
-    local group = { translation = translation, parts = {}, drawn_parts = {}, sorted_for = nil }
+    local group = { translation = translation, parts = {}, pieces = nil, drawn_parts = {}, sorted_for = nil }
     table.insert(placed, group)
     return group
 end
@@ -160,6 +162,7 @@ local function place(riches_entry, parts)
     for _, part in ipairs(parts) do
         table.insert(group.parts, part)
     end
+    group.pieces = nil
     group.sorted_for = nil
     return true
 end
@@ -181,7 +184,8 @@ local function sort_for_camera(group, camera)
     -- shape's own space is just the camera minus the translation.
     local translation = group.translation
     local viewer = { x = camera.x - translation.x, y = camera.y - translation.y, z = camera.z - translation.z }
-    group.drawn_parts = triangle_order.parts_far_to_near(group.parts, viewer, max_triangles_per_draw)
+    group.pieces = group.pieces or triangle_order.find_pieces(group.parts)
+    group.drawn_parts = triangle_order.parts_far_to_near(group.parts, viewer, max_triangles_per_draw, front_facing, group.pieces)
     group.sorted_for = { x = camera.x, y = camera.y, z = camera.z }
 end
 
