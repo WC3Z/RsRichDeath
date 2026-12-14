@@ -29,7 +29,8 @@ local office_radius = 40
 -- whole number is the middle of that tile, and 29.5 is the border between tiles
 -- 29 and 30. height_offset moves the model up (or down when negative) from the
 -- surface, in fine units, for models that float or sink there. name tells apart
--- entries with the same model (defaults to the model).
+-- entries with the same model (defaults to the model). draw_options go to models
+-- that draw themselves (see model_draw_options).
 local riches = {
     { model = "gold_bar", height_offset = -12, spot = { level = 0, square_x = 6, square_z = 10, x = 29.1, z = 38 } },
     { model = "red_partyhat", height_offset = -20, spot = { level = 0, square_x = 6, square_z = 10, x = 29.6, z = 38 } },
@@ -38,11 +39,16 @@ local riches = {
 -- TEST: every model in floating rows in front of the desk, to check how they
 -- look. float_height is the height above the ground, in fine units, instead of
 -- the surface there.
+-- Draw options per model (see model_draw_options), like { twoSided = true } for
+-- models built partly from single-sided strips, which vanish from behind.
+local showcase_draw_options = {}
+
 local function add_showcase(model, x, z)
     table.insert(riches, {
         model = model,
         name = string.format("showcase_%s_%s_%s", model, x, z),
         float_height = desk_top_height,
+        draw_options = showcase_draw_options[model],
         spot = { level = 0, square_x = 6, square_z = 10, x = x, z = z },
     })
 end
@@ -57,8 +63,15 @@ for index, model in ipairs(showcase_items) do
     add_showcase(model, 26 + (index - 1) * 0.5, 36)
 end
 
--- Varrock bank gold bars (a loc), two tiles further.
+-- Varrock bank gold bars (a loc), two tiles further, then hero items and gems.
 add_showcase("bank_gold_bars", 26, 34)
+local showcase_hero_items_and_gems = {
+    "hazelmeres_signet_ring", "explorer_hat", "hero_mattock", "hero_hatchet",
+    "diamond", "ruby", "emerald", "sapphire", "dragonstone", "onyx",
+}
+for index, model in ipairs(showcase_hero_items_and_gems) do
+    add_showcase(model, 27 + (index - 1) * 0.6, 34)
+end
 
 -- The converter's largest part, in triangles: the most one draw is given.
 local max_triangles_per_draw = 128
@@ -139,6 +152,25 @@ local function entry_height(riches_entry, position)
 end
 
 -- The group at the translation, made when there's none there yet.
+-- Newer files from the model converter come with their own draw(position,
+-- options): it leaves out hidden faces, sorts the rest per view, and keeps the
+-- game from re-sorting its separate draws by their bounds. Those models draw
+-- themselves; older files are only shape data, put in order by triangle_order.
+local function draws_itself(parts)
+    return type(parts.draw) == "function"
+end
+
+-- What's passed to a model's own draw: the entry's draw_options (twoSided to
+-- draw both sides of each face, opaque to draw see-through colours solid), and
+-- ignoreDepth false, so it's hidden behind the world like the rest.
+local function model_draw_options(riches_entry)
+    local options = { ignoreDepth = false }
+    for key, value in pairs(riches_entry.draw_options or {}) do
+        options[key] = value
+    end
+    return options
+end
+
 local function group_at(translation)
     for _, group in ipairs(placed) do
         local other = group.translation
@@ -146,7 +178,7 @@ local function group_at(translation)
             return group
         end
     end
-    local group = { translation = translation, parts = {}, pieces = nil, drawn_parts = {}, sorted_for = nil }
+    local group = { translation = translation, parts = {}, pieces = nil, drawn_parts = {}, sorted_for = nil, models = {} }
     table.insert(placed, group)
     return group
 end
@@ -159,6 +191,10 @@ local function place(riches_entry, parts)
     end
 
     local group = group_at(Vector3.new(position.x, height + (riches_entry.height_offset or 0), position.z))
+    if draws_itself(parts) then
+        table.insert(group.models, { model = parts, options = model_draw_options(riches_entry) })
+        return true
+    end
     for _, part in ipairs(parts) do
         table.insert(group.parts, part)
     end
@@ -207,7 +243,14 @@ local function draw()
         return squared_distance(left.translation, camera) > squared_distance(right.translation, camera)
     end)
     for _, group in ipairs(placed) do
-        sort_for_camera(group, camera)
+        -- A model drawing itself keeps its view in the model file, so one model
+        -- in two spots is sorted again for each spot every frame.
+        for _, entry in ipairs(group.models) do
+            entry.model.draw(group.translation, entry.options)
+        end
+        if #group.parts > 0 then
+            sort_for_camera(group, camera)
+        end
         for _, part in ipairs(group.drawn_parts) do
             ShapeList.Draw({
                 shapePositions = part.shapePositions,
