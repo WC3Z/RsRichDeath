@@ -33,6 +33,9 @@ mkdir -p "$out_dir"
 cp -r main.lua plugin.json src "$out_dir/"
 
 if [[ "$build_type" == "release" ]]; then
+    # Dev tool for placing riches by hand; main.lua starts it only when it's there.
+    rm -f "$out_dir/src/world/riches_placer.lua"
+
     # Console commands (like granting permissions while developing) aren't
     # allowed in published plugins.
     find "$out_dir" -name "*.lua" -exec sed -i '/^[[:space:]]*ExecuteConsoleCommand(/d' {} +
