@@ -33,13 +33,17 @@ local office_radius = 40
 --   height_offset  moves a model standing on a surface up (or down when
 --                  negative), for models that float or sink there
 --   yaw            how far the model is turned, in degrees
+--   scale          how much larger the model is drawn (1.1 is 10% larger)
 --   name           tells apart entries with the same model (defaults to the model)
 --   draw_options   go to models that draw themselves (see model_draw_options)
 local riches = {
     -- On Death's desk
     { model = "red_partyhat", height_offset = -20, spot = { level = 0, square_x = 6, square_z = 10, x = 29.6, z = 38 } },
 
-    -- Coins and gems on the floor left of Death's chair (placed with riches_placer)
+    -- On Death's head
+    { model = "blue_partyhat", scale = 1.25, height = 830, spot = { level = 0, square_x = 6, square_z = 10, x = 29.99, z = 40.02 } },
+
+    -- Coins, gems and a platebody on the floor left of Death's chair (placed with riches_placer)
     { model = "coin_stack", yaw = 315, height = 3, spot = { level = 0, square_x = 6, square_z = 10, x = 26.34, z = 41.01 } },
     { model = "coin_stack", yaw = 315, height = 3, spot = { level = 0, square_x = 6, square_z = 10, x = 26.24, z = 41.3 } },
     { model = "coin_stack", yaw = 315, height = 3, spot = { level = 0, square_x = 6, square_z = 10, x = 27.03, z = 41.54 } },
@@ -49,9 +53,13 @@ local riches = {
     { model = "coin_stack", yaw = 315, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 26.85, z = 41.87 } },
     { model = "diamond", yaw = 270, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 26.27, z = 40.75 } },
     { model = "ruby", yaw = 270, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 27.22, z = 41.32 } },
+    { model = "third_age_platebody", yaw = 315, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 28.23, z = 41.87 } },
+    { model = "blue_halloween_mask", yaw = 45, height = 195, spot = { level = 0, square_x = 6, square_z = 10, x = 25.92, z = 40.79 } },
+    { model = "coin_stack", scale = 2.8, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 28.24, z = 40.8 } },
 
     -- Right side of the room: gold bars on the floor, a partyhat and an onyx on a surface at 448
     { model = "bank_gold_bars", yaw = 180, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 42.2, z = 33.71 } },
+    { model = "green_halloween_mask", yaw = 180, height = 176, spot = { level = 0, square_x = 6, square_z = 10, x = 42.22, z = 33.6 } },
     { model = "blue_partyhat", yaw = 90, height = 448, spot = { level = 0, square_x = 6, square_z = 10, x = 38.46, z = 30.97 } },
     { model = "onyx", yaw = 90, height = 448, spot = { level = 0, square_x = 6, square_z = 10, x = 37.85, z = 30.97 } },
     { model = "christmas_cracker", height = 736, spot = { level = 0, square_x = 6, square_z = 10, x = 39.19, z = 30.83 } },
@@ -63,6 +71,7 @@ local riches = {
     { model = "gold_bar", yaw = 45, height = 48, spot = { level = 0, square_x = 6, square_z = 10, x = 24.22, z = 36.9 } },
     { model = "dragonstone", height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 24.39, z = 37.28 } },
     { model = "pumpkin", height = 448, spot = { level = 0, square_x = 6, square_z = 10, x = 20.87, z = 30.83 } },
+    { model = "third_age_range_legs", yaw = 315, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 23.45, z = 31.77 } },
 
     -- Around the desk: a ring on the desk top, a jug at 554 on the desk's side, and
     -- an egg and gems on the floor in front of it
@@ -73,17 +82,24 @@ local riches = {
     { model = "coin_stack", height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 29.21, z = 37.06 } },
     { model = "diamond", yaw = 45, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 32.69, z = 36.88 } },
     { model = "emerald", yaw = 45, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 33.16, z = 37.91 } },
+    { model = "royal_crown", yaw = 315, height = 19, spot = { level = 0, square_x = 6, square_z = 10, x = 31.22, z = 36.94 } },
 
     -- Right of Death's chair
     { model = "hero_mattock", yaw = 45, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 34.32, z = 40.42 } },
     { model = "scythe", yaw = 45, height = -12, spot = { level = 0, square_x = 6, square_z = 10, x = 32.61, z = 41.5 } },
     { model = "santa_hat", height = 116, spot = { level = 0, square_x = 6, square_z = 10, x = 33.19, z = 41.68 } },
     { model = "coin_stack", height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 31.99, z = 42.01 } },
+    { model = "coin_stack", yaw = 315, scale = 2.8, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 31.5, z = 40.96 } },
+
+    -- Behind Death's chair
+    { model = "coin_stack", scale = 5.5, height = -16, spot = { level = 0, square_x = 6, square_z = 10, x = 29.4, z = 42.2 } },
 
     -- Far left of the room
     { model = "bank_gold_bars", height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 17.83, z = 35.26 } },
     { model = "bank_gold_bars", height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 17.92, z = 32.83 } },
     { model = "coin_stack", height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 18.42, z = 34.58 } },
+    { model = "third_age_mage_top", height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 20.55, z = 36.36 } },
+    { model = "third_age_mage_legs", yaw = 270, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 18.47, z = 36.01 } },
 }
 
 -- The converter's largest part, in triangles: the most one draw is given.
@@ -176,21 +192,23 @@ local function draws_itself(parts)
 end
 
 -- What's passed to a model's own draw: the draw_options (twoSided to draw both
--- sides of each face, opaque to draw see-through colours solid), the yaw, and
+-- sides of each face, opaque to draw see-through colours solid), the yaw and scale, and
 -- ignoreDepth false, so it's hidden behind the world like the rest.
-local function model_draw_options(draw_options, yaw)
-    local options = { ignoreDepth = false, yaw = yaw }
+local function model_draw_options(draw_options, yaw, scale)
+    local options = { ignoreDepth = false, yaw = yaw, scale = scale }
     for key, value in pairs(draw_options or {}) do
         options[key] = value
     end
     return options
 end
 
-local function new_group(translation, yaw)
+local function new_group(translation, yaw, scale)
     return {
         translation = translation,
         yaw = yaw,
         rotation = yaw ~= 0 and Vector3.new(yaw, 0, 0) or nil,
+        scale = scale,
+        scale_vector = scale ~= 1 and Vector3.new(scale, scale, scale) or nil,
         models = {},
         parts = {},
         pieces = nil,
@@ -199,22 +217,23 @@ local function new_group(translation, yaw)
     }
 end
 
--- The placed group at the translation and yaw, made when there's none yet.
-local function group_at(translation, yaw)
+-- The placed group at the translation, yaw and scale, made when there's none yet.
+local function group_at(translation, yaw, scale)
     for _, group in ipairs(placed) do
         local other = group.translation
-        if other.x == translation.x and other.y == translation.y and other.z == translation.z and group.yaw == yaw then
+        if other.x == translation.x and other.y == translation.y and other.z == translation.z and group.yaw == yaw
+            and group.scale == scale then
             return group
         end
     end
-    local group = new_group(translation, yaw)
+    local group = new_group(translation, yaw, scale)
     table.insert(placed, group)
     return group
 end
 
 local function add_model(group, parts, draw_options)
     if draws_itself(parts) then
-        table.insert(group.models, { model = parts, options = model_draw_options(draw_options, group.yaw) })
+        table.insert(group.models, { model = parts, options = model_draw_options(draw_options, group.yaw, group.scale) })
         return
     end
     for _, part in ipairs(parts) do
@@ -232,7 +251,7 @@ local function place(riches_entry, parts)
     end
 
     local translation = Vector3.new(position.x, height + (riches_entry.height_offset or 0), position.z)
-    add_model(group_at(translation, riches_entry.yaw or 0), parts, riches_entry.draw_options)
+    add_model(group_at(translation, riches_entry.yaw or 0, riches_entry.scale or 1), parts, riches_entry.draw_options)
     return true
 end
 
@@ -244,16 +263,14 @@ local function moved_far(from, to)
     return dx * dx + dy * dy + dz * dz > resort_distance * resort_distance
 end
 
--- The camera in the group's own space: moved by the translation and turned back
--- by the yaw, the same way the converter's own draw does it.
+-- The camera in the group's own space: moved by the translation, turned back by
+-- the yaw and shrunk by the scale, the same way the converter's own draw does it.
 local function viewer_in_group(group, camera)
     local dx, dy, dz = camera.x - group.translation.x, camera.y - group.translation.y, camera.z - group.translation.z
-    if group.yaw == 0 then
-        return { x = dx, y = dy, z = dz }
-    end
     local radians = math.rad(group.yaw)
     local c, s = math.cos(radians), math.sin(radians)
-    return { x = c * dx - s * dz, y = dy, z = s * dx + c * dz }
+    local scale = group.scale
+    return { x = (c * dx - s * dz) / scale, y = dy / scale, z = (s * dx + c * dz) / scale }
 end
 
 -- Puts the group's triangles in far-to-near order when the camera has moved.
@@ -288,6 +305,7 @@ local function draw_group(group, camera)
             shapeTris = part.shapeTris,
             translation = group.translation,
             rotation = group.rotation,
+            scale = group.scale_vector,
             ignoreDepth = false,
         })
     end
@@ -374,15 +392,16 @@ end
 ---@param model string The file name in src/models
 ---@param translation Vector3
 ---@param yaw number Degrees
+---@param scale number 1 for the model's own size
 ---@param draw_options table?
 ---@return boolean
-function riches_test.show_extra(key, model, translation, yaw, draw_options)
+function riches_test.show_extra(key, model, translation, yaw, scale, draw_options)
     local parts = load_parts(model)
     if not parts then
         extras[key] = nil
         return false
     end
-    local group = new_group(translation, yaw)
+    local group = new_group(translation, yaw, scale)
     add_model(group, parts, draw_options)
     extras[key] = group
     return true
