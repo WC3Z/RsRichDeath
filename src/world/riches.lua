@@ -1,10 +1,13 @@
--- TEST: draws cache models (converted to shape data in src/models) on Death's desk
--- with the ShapeList API, to see how they look as world shapes.
+-- Draws the riches in Death's office for the death cost paid (see
+-- riches_milestones): models as shape data in src/models, drawn with the
+-- ShapeList API.
+local db = require("src/database/db")
+local riches_milestones = require("src/world/riches_milestones")
 local triangle_order = require("src/world/triangle_order")
 
-local riches_test = {}
+local riches = {}
 
-local subscription_name = "Rich-Death riches test"
+local subscription_name = "Rich-Death riches"
 
 -- How far the camera has to move, in fine units, before the triangles are put in
 -- a new order (see triangle_order).
@@ -24,83 +27,6 @@ local desk_tile = { 0, 6, 10, 29, 38 }
 -- riches are only placed and drawn there.
 local office_radius = 40
 
--- What to draw and where. model is the file name in src/models. The spot is the
--- level, the map square, and the tile within it; the tile can have fractions: a
--- whole number is the middle of that tile, and 29.5 is the border between tiles
--- 29 and 30.
---   height         how high above the ground, in fine units; without it the
---                  model stands on the surface there (like the desk)
---   height_offset  moves a model standing on a surface up (or down when
---                  negative), for models that float or sink there
---   yaw            how far the model is turned, in degrees
---   scale          how much larger the model is drawn (1.1 is 10% larger)
---   name           tells apart entries with the same model (defaults to the model)
---   draw_options   go to models that draw themselves (see model_draw_options)
-local riches = {
-    -- On Death's desk
-    { model = "red_partyhat", height_offset = -20, spot = { level = 0, square_x = 6, square_z = 10, x = 29.6, z = 38 } },
-
-    -- On Death's head
-    { model = "blue_partyhat", scale = 1.25, height = 830, spot = { level = 0, square_x = 6, square_z = 10, x = 29.99, z = 40.02 } },
-
-    -- Coins, gems and a platebody on the floor left of Death's chair (placed with riches_placer)
-    { model = "coin_stack", yaw = 315, height = 3, spot = { level = 0, square_x = 6, square_z = 10, x = 26.34, z = 41.01 } },
-    { model = "coin_stack", yaw = 315, height = 3, spot = { level = 0, square_x = 6, square_z = 10, x = 26.24, z = 41.3 } },
-    { model = "coin_stack", yaw = 315, height = 3, spot = { level = 0, square_x = 6, square_z = 10, x = 27.03, z = 41.54 } },
-    { model = "coin_stack", yaw = 315, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 26.67, z = 41.32 } },
-    { model = "coin_stack", yaw = 315, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 26.7, z = 41.5 } },
-    { model = "coin_stack", yaw = 315, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 26.56, z = 41.57 } },
-    { model = "coin_stack", yaw = 315, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 26.85, z = 41.87 } },
-    { model = "diamond", yaw = 270, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 26.27, z = 40.75 } },
-    { model = "ruby", yaw = 270, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 27.22, z = 41.32 } },
-    { model = "third_age_platebody", yaw = 315, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 28.23, z = 41.87 } },
-    { model = "blue_halloween_mask", yaw = 45, height = 195, spot = { level = 0, square_x = 6, square_z = 10, x = 25.92, z = 40.79 } },
-    { model = "coin_stack", scale = 2.8, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 28.24, z = 40.8 } },
-
-    -- Right side of the room: gold bars on the floor, a partyhat and an onyx on a surface at 448
-    { model = "bank_gold_bars", yaw = 180, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 42.2, z = 33.71 } },
-    { model = "green_halloween_mask", yaw = 180, height = 176, spot = { level = 0, square_x = 6, square_z = 10, x = 42.22, z = 33.6 } },
-    { model = "blue_partyhat", yaw = 90, height = 448, spot = { level = 0, square_x = 6, square_z = 10, x = 38.46, z = 30.97 } },
-    { model = "onyx", yaw = 90, height = 448, spot = { level = 0, square_x = 6, square_z = 10, x = 37.85, z = 30.97 } },
-    { model = "christmas_cracker", height = 736, spot = { level = 0, square_x = 6, square_z = 10, x = 39.19, z = 30.83 } },
-    { model = "hero_hatchet", height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 42.05, z = 32.85 } },
-    { model = "coin_stack", height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 39.19, z = 36.56 } },
-
-    -- Left front
-    { model = "explorer_hat", yaw = 90, height = 736, spot = { level = 0, square_x = 6, square_z = 10, x = 22.51, z = 30.91 } },
-    { model = "gold_bar", yaw = 45, height = 48, spot = { level = 0, square_x = 6, square_z = 10, x = 24.22, z = 36.9 } },
-    { model = "dragonstone", height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 24.39, z = 37.28 } },
-    { model = "pumpkin", height = 448, spot = { level = 0, square_x = 6, square_z = 10, x = 20.87, z = 30.83 } },
-    { model = "third_age_range_legs", yaw = 315, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 23.45, z = 31.77 } },
-
-    -- Around the desk: a ring on the desk top, a jug at 554 on the desk's side, and
-    -- an egg and gems on the floor in front of it
-    { model = "hazelmeres_signet_ring", yaw = 45, height = 1182, spot = { level = 0, square_x = 6, square_z = 10, x = 30.5, z = 38.08 } },
-    { model = "half_full_wine_jug", yaw = 45, height = 554, spot = { level = 0, square_x = 6, square_z = 10, x = 30.91, z = 38.5 } },
-    { model = "easter_egg", yaw = 45, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 27.72, z = 36.96 } },
-    { model = "onyx", height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 26.89, z = 37.4 } },
-    { model = "coin_stack", height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 29.21, z = 37.06 } },
-    { model = "diamond", yaw = 45, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 32.69, z = 36.88 } },
-    { model = "emerald", yaw = 45, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 33.16, z = 37.91 } },
-    { model = "royal_crown", yaw = 315, height = 19, spot = { level = 0, square_x = 6, square_z = 10, x = 31.22, z = 36.94 } },
-
-    -- Right of Death's chair
-    { model = "hero_mattock", yaw = 45, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 34.32, z = 40.42 } },
-    { model = "scythe", yaw = 45, height = -12, spot = { level = 0, square_x = 6, square_z = 10, x = 32.61, z = 41.5 } },
-    { model = "santa_hat", height = 116, spot = { level = 0, square_x = 6, square_z = 10, x = 33.19, z = 41.68 } },
-    { model = "coin_stack", height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 31.99, z = 42.01 } },
-    { model = "coin_stack", yaw = 315, scale = 2.8, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 31.5, z = 40.96 } },
-
-    -- Behind Death's chair
-    { model = "coin_stack", scale = 5.5, height = -16, spot = { level = 0, square_x = 6, square_z = 10, x = 29.4, z = 42.2 } },
-
-    -- Far left of the room
-    { model = "bank_gold_bars", height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 17.83, z = 35.26 } },
-    { model = "bank_gold_bars", height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 17.92, z = 32.83 } },
-    { model = "coin_stack", height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 18.42, z = 34.58 } },
-    { model = "third_age_mage_top", height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 20.55, z = 36.36 } },
-    { model = "third_age_mage_legs", yaw = 270, height = 0, spot = { level = 0, square_x = 6, square_z = 10, x = 18.47, z = 36.01 } },
-}
 
 -- The converter's largest part, in triangles: the most one draw is given.
 local max_triangles_per_draw = 128
@@ -118,21 +44,24 @@ local front_facing = 1
 -- (found once, see triangle_order.find_pieces), the parts it's drawn as now (in
 -- that order), and where the camera was when they were put in that order.
 local placed = {}
--- Groups shown from outside the riches list (the placement tool), by key.
+-- Groups shown apart from the milestones (see show_extra), by key.
 local extras = {}
 
--- Every entry with its model's parts, loaded once at start; models that aren't
--- there are left out.
+-- The entries for the milestone shown (see riches_milestones), each with its
+-- model's parts; models that aren't there are left out.
 local loaded = {}
+-- How many milestones the shown riches are for, or nil before they're loaded.
+local shown_milestones = nil
+-- A death cost to show instead of the one paid (see preview_cost).
+local preview_cost = nil
 -- Entries not placed yet: their spot wasn't loaded when last tried.
 local waiting = {}
 local in_office = false
 
--- The model's parts, or nil when its file isn't there (not converted yet).
+-- The model's parts, or nil when its file isn't there.
 local function load_parts(model)
     local found, parts = pcall(require, "src/models/" .. model)
     if not found then
-        print("[Riches test] no model src/models/" .. model .. ".lua, skipped")
         return nil
     end
     return parts
@@ -151,18 +80,14 @@ end
 -- dropped items are put on); without one, the tuned desk height is used.
 ---@param level number
 ---@param position Vector3
----@param model string Only for the TEMPORARY print
 ---@return number?
-local function surface_height(level, position, model)
+local function surface_height(level, position)
     local x, z = math.floor(position.x), math.floor(position.z)
     local ground_height = World.GetGroundHeight(level, x, z)
     if ground_height <= 0 then
         return nil -- the office isn't loaded yet
     end
     local loc_height = World.GetGroundHeight(level, x, z, HeightOffsetType.LOCATION)
-    -- TEMPORARY: compare the loc height with the tuned desk height
-    print(string.format("[Riches test] %s: ground %d, with loc offset %d (+%d), desk top fallback +%d",
-        model, ground_height, loc_height, loc_height - ground_height, desk_top_height))
     if loc_height > ground_height then
         return loc_height
     end
@@ -180,7 +105,7 @@ local function entry_height(riches_entry, position)
         end
         return ground_height + riches_entry.height
     end
-    return surface_height(level, position, riches_entry.name or riches_entry.model)
+    return surface_height(level, position)
 end
 
 -- Newer files from the model converter come with their own draw(position,
@@ -363,17 +288,41 @@ local function place_waiting()
     waiting = still_waiting
 end
 
--- Every server tick: on entering the office everything is placed again (so the
--- heights are read fresh), and on leaving nothing is drawn any more.
+-- Loads the entries for the milestones a death cost has reached.
+local function load_milestone(cost)
+    loaded = {}
+    for _, riches_entry in ipairs(riches_milestones.entries_at(cost)) do
+        local parts = load_parts(riches_entry.model)
+        if parts then
+            table.insert(loaded, { riches_entry = riches_entry, parts = parts })
+        end
+    end
+    shown_milestones = riches_milestones.reached(cost)
+end
+
+-- Clears what's drawn and places every loaded entry again.
+local function place_all()
+    placed = {}
+    waiting = {}
+    for _, entry in ipairs(loaded) do
+        table.insert(waiting, entry)
+    end
+end
+
+-- Every server tick: on passing a milestone the riches for it are loaded, on
+-- entering the office everything is placed again (so the heights are read
+-- fresh), and on leaving nothing is drawn any more.
 local function check_office()
+    local cost = preview_cost or db.get_death_cost()
+    local new_milestone = riches_milestones.reached(cost) ~= shown_milestones
+    if new_milestone then
+        load_milestone(cost)
+    end
+
     local distance = player_tiles_from_desk()
     local now_in_office = distance ~= nil and distance <= office_radius
-    if now_in_office and not in_office then
-        placed = {}
-        waiting = {}
-        for _, entry in ipairs(loaded) do
-            table.insert(waiting, entry)
-        end
+    if now_in_office and (not in_office or new_milestone) then
+        place_all()
     elseif not now_in_office and in_office then
         placed = {}
         waiting = {}
@@ -385,9 +334,8 @@ local function check_office()
     end
 end
 
--- Shows a model at a world position, apart from the riches list, until removed
--- or shown again under the same key (the placement tool's preview and the riches
--- it placed). Returns whether the model is there to show.
+-- Shows a model at a world position, apart from the milestones, until removed or
+-- shown again under the same key. Returns whether the model is there to show.
 ---@param key string
 ---@param model string The file name in src/models
 ---@param translation Vector3
@@ -395,7 +343,7 @@ end
 ---@param scale number 1 for the model's own size
 ---@param draw_options table?
 ---@return boolean
-function riches_test.show_extra(key, model, translation, yaw, scale, draw_options)
+function riches.show_extra(key, model, translation, yaw, scale, draw_options)
     local parts = load_parts(model)
     if not parts then
         extras[key] = nil
@@ -408,30 +356,41 @@ function riches_test.show_extra(key, model, translation, yaw, scale, draw_option
 end
 
 ---@param key string
-function riches_test.remove_extra(key)
+function riches.remove_extra(key)
     extras[key] = nil
 end
 
-function riches_test.start()
-    loaded = {}
-    for _, riches_entry in ipairs(riches) do
-        local parts = load_parts(riches_entry.model)
-        if parts then
-            table.insert(loaded, { riches_entry = riches_entry, parts = parts })
-        end
-    end
+-- Shows the riches for a death cost instead of the one paid, or the paid one
+-- again with nil. Takes effect on the next server tick.
+---@param cost number?
+function riches.preview_cost(cost)
+    preview_cost = cost
+end
+
+-- How many milestones the shown riches are for (0 before the first).
+---@return integer
+function riches.shown_milestones()
+    return shown_milestones or 0
+end
+
+function riches.start()
+    shown_milestones = nil
+    preview_cost = nil
 
     Event.ServerLogic.Subscribe(subscription_name, check_office)
     Event.Draw.Subscribe(subscription_name, draw)
 end
 
-function riches_test.stop()
+function riches.stop()
     Event.ServerLogic.Unsubscribe(subscription_name)
     Event.Draw.Unsubscribe(subscription_name)
     placed = {}
     extras = {}
     waiting = {}
+    loaded = {}
+    shown_milestones = nil
+    preview_cost = nil
     in_office = false
 end
 
-return riches_test
+return riches

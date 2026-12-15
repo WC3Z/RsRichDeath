@@ -7,6 +7,7 @@ local test_files = {
     "tests/tracker/death_cost_listener_test",
     "tests/interface/content_view_test",
     "tests/world/triangle_order_test",
+    "tests/world/riches_milestones_test",
     "tests/world/riches_placer_test",
 }
 
