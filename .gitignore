@@ -10,3 +10,12 @@ debug/
 .luarc.json
 build.local.sh
 /Rich-Death.zip
+releasePlugin
+tools/models/dist/
+
+tools
+
+# Riches placer (dev tool, kept local)
+src/world/riches_placer.lua
+tests/world/riches_placer_test.lua
+docs/riches_placer.md
